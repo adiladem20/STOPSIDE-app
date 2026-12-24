@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stopside waitlist</title>
+<meta name="claude:search" content="A one-screen landing page for a school bus arrival app. Visitors read the pitch and enter an email to join the waitlist. The whole screen is drawn as the side of a yellow school bus, with students in the windows and a red stop sign showing arrival times. A second view asks for a passkey or sign-in, then shows when the bus will reach a student's stop. A staff view manages students, passkeys, routes and buses, and can drive a pretend bus along a made-up route.">
+<meta name="description" content="See when your school bus will reach your stop, and find out early if it's running late. Join the waitlist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc20e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 1h12l9 9v12l-9 9H10l-9-9V10z' fill='%23c8102e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bus:light-dark(#ffc20e,#f0ae00);--shade:light-dark(#eda900,#cf8f00);--ink:#17130a;
+  --road:light-dark(#3b3d42,#17181c);--under:light-dark(#22211f,#0b0b0d);
+  --glass1:light-dark(#bfe6f7,#ffe9a8);--glass2:light-dark(#6db9dd,#e9a94a);
+  --red:#c8102e}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html{overflow-x:clip;scroll-padding-top:90px}
+body{background:var(--bus);color:var(--ink);font:500 17px/1.45 Overpass,"Trebuchet MS",Arial,sans-serif;
+  height:100dvh;overflow:clip;position:relative;
+  display:grid;grid-template-rows:auto 23dvh minmax(0,1fr) 19dvh;--gut:max(5vw,20px)}
+
+/* Roof */
+header{display:flex;align-items:center;justify-content:space-between;padding:7px var(--gut);
+  background:linear-gradient(var(--shade),var(--bus) 60%)}
+.name{font-weight:900;font-size:24px;line-height:1.2}
+.nav{display:flex;align-items:center;height:44px;padding:3px 18px 0;border-radius:8px;background:var(--ink);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
+.nav:hover{background:#3a3222}
+
+/* Windows */
+.windows{display:flex;justify-content:center;background:var(--ink);border-block:6px solid var(--ink);overflow:hidden}
+.windows svg{height:100%;aspect-ratio:19/20;flex:none;display:block}
+
+/* Side panel */
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:4vw;
+  padding:0 var(--gut);width:100%}
+h1{font-weight:900;font-size:clamp(34px,min(5vw,8.4dvh),76px);line-height:1.02;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.pitch{font-size:clamp(17px,2.5dvh,21px);max-width:32em;margin:1.8dvh 0 2.4dvh;text-wrap:pretty}
+form{display:flex;gap:10px;max-width:540px}
+input,button{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink)}
+input{flex:1;background:#fff;color:var(--ink);padding:3px 16px 0}
+input::placeholder{color:#6a6456;opacity:1}
+input[aria-invalid=true]{border-color:var(--red)}
+button{background:var(--ink);color:#fff;font-weight:700;padding:3px 24px 0;cursor:pointer;white-space:nowrap}
+button:hover{background:#3a3222}
+button:disabled{opacity:.7;cursor:wait}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 8px var(--ink)}
+.note{font-size:15px;margin:10px 0 0;min-height:1.45em}
+.note.bad,.note.good{font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Stop arm */
+.sign{justify-self:center;position:relative;width:min(27vw,41dvh);perspective:900px}
+.sign::before{content:"";position:absolute;left:50%;width:60vw;top:44%;height:9%;background:linear-gradient(#55524b,#1d1b17 45%)}
+.sign svg{position:relative;display:block;width:100%;transform-origin:100% 50%;animation:swing .9s .25s cubic-bezier(.2,1.3,.5,1) backwards;filter:none}
+.sign text{fill:#fff;text-anchor:middle;font-family:inherit;font-weight:900}
+.face{transition:opacity .2s}
+.swap .face{opacity:0}
+@keyframes swing{from{transform:rotateY(82deg)}}
+
+/* Skirt, wheels, road */
+.low{position:relative;overflow:hidden;background:
+  linear-gradient(var(--ink),var(--ink)) 0 12%/100% 6px no-repeat,
+  linear-gradient(var(--ink),var(--ink)) 0 26%/100% 6px no-repeat,
+  linear-gradient(var(--bus),var(--shade)) 0 0/100% 56% no-repeat,
+  linear-gradient(var(--under),var(--under)) 0 0/100% 70% no-repeat,var(--road)}
+.low::after{content:"";position:absolute;left:0;right:0;bottom:9%;height:5px;background:repeating-linear-gradient(90deg,#f4f0e4 0 60px,#0000 60px 120px)}
+.low svg{position:absolute;height:80%;bottom:18%;aspect-ratio:1}
+.w1{left:9%}.w2{right:9%}
+
+@media(max-width:700px){
+  body{grid-template-rows:auto 18dvh minmax(0,1fr) 12dvh;font-size:16px}
+  main{grid-template-columns:minmax(0,1fr);position:static}
+  .sign{position:absolute;top:66px;right:20px;width:min(19dvh,36vw)}
+  .windows{justify-content:flex-start}
+  h1{font-size:clamp(30px,min(10.4vw,6.4dvh),52px)}
+  .copy{padding-top:min(4dvh,28px)}
+  .pitch{font-size:clamp(16px,2.3dvh,18px)}
+  form{flex-direction:column;gap:8px}
+  input,button{flex:none;height:50px;width:100%}
+  .w2{display:none}
+}
+@media(max-width:700px) and (max-height:620px){
+  body{grid-template-rows:auto 13dvh minmax(0,1fr) 10dvh}
+  .sign{top:62px;width:14dvh}
+  .copy{padding-top:0}h1{font-size:28px}.note{margin-top:6px}
+}
+/* Short screens: phones on their side, small phones */
+@media(max-height:520px){
+  body{grid-template-rows:auto 0 minmax(0,1fr) 9dvh}
+  .windows{border-block-width:3px}
+  .low svg{display:none}
+  header{padding-block:4px}
+}
+@media(max-height:520px) and (min-width:701px){.sign{width:min(27vw,50dvh)}h1{font-size:clamp(28px,9.5dvh,44px)}}
+@media(max-height:520px) and (max-width:700px){.sign{display:none}h1{font-size:30px}}
+/* Safety valve for keyboards and heavy zoom, so the form is never cut off */
+@media(max-height:330px),(max-width:700px) and (max-height:430px){body{height:auto;min-height:100dvh;overflow:auto}}
+
+/* Pages behind the home page: #stops and #bus */
+.page{display:none}
+.lookup body{display:block;height:auto;min-height:100dvh;overflow:visible}
+.lookup body>:not(header){display:none}
+.lookup header{border-bottom:12px solid var(--ink)}
+.lookup body>.open{display:block;max-width:940px;margin:0 auto;padding:32px 20px 48px}
+.page h1{font-size:clamp(32px,6vw,48px)}
+.page .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,56px);margin-top:24px;align-items:start}
+.join{display:grid;gap:14px;max-width:460px;margin-top:20px}
+.join[hidden]{display:none}
+.join label{display:grid;gap:4px;font-weight:700}
+.join label[hidden]{display:none}
+.join input{width:100%;font-weight:500}
+.join p{margin:0}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-top:32px;padding-top:12px;border-top:1px solid var(--ink);font-size:16px}
+.links[hidden],#pick[hidden]{display:none}
+.links span{overflow-wrap:anywhere}
+button.link{width:auto;flex:none;height:44px;padding:3px 0 0;border:0;background:none;color:inherit;text-decoration:underline;font-size:16px}
+button.link:hover{background:none}
+#stops-note,#staff-note,#route-note{font-weight:700}
+.field{display:grid;gap:4px;font-weight:700;margin-bottom:14px}
+.wide{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+#bus-form{grid-template-columns:minmax(0,1fr) auto}
+.full{max-width:none;margin-top:28px}
+.join select{width:100%}
+.join .tick{display:flex;align-items:center;gap:10px;min-height:44px}
+.join .tick input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--ink)}
+.item{padding:18px 0;border-bottom:1px solid var(--ink)}
+.item h3{margin:0 0 4px;font-size:22px;font-weight:900;overflow-wrap:anywhere}
+.item p{margin:4px 0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.row label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-weight:700}
+.row span{overflow-wrap:anywhere}
+.badge{display:inline-block;padding:5px 11px 2px;border-radius:6px;font-weight:700;font-size:16px;background:var(--ink);color:#fff}
+.badge.bad{background:var(--red)}.badge.quiet{background:#fff;color:var(--ink)}
+button.plain{width:auto;height:auto;min-height:44px;padding:5px 14px 2px;background:#fff;color:var(--ink);font-size:16px}
+button.plain:hover{background:#fff3cc}
+button.plain.sure{background:var(--red);border-color:var(--red);color:#fff}
+.secret{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:8px;padding:16px}
+.secret[hidden]{display:none}.secret p{width:100%;margin:0}.secret button{width:auto}
+.secret output{font-weight:900;font-size:clamp(18px,4vw,28px);overflow-wrap:anywhere}
+.stop-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.8fr) auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--ink)}
+.stop-row label{font-size:16px}
+.stop-row div{display:flex;gap:6px}
+#route-new,#staff-key{width:auto;margin-top:20px}
+@media(max-width:700px){.wide,#bus-form,.stop-row{grid-template-columns:minmax(0,1fr)}}
+#where{margin:10px 0 0;font-size:18px}
+#pick{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:20px;font-weight:700}
+select{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink);background:#fff;color:var(--ink);padding:3px 12px 0;min-width:min(260px,100%)}
+.answer{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:clamp(20px,5vw,48px);align-items:center;margin:24px 0}
+.answer[hidden]{display:none}
+.answer svg{display:block;width:100%}
+.answer text{text-anchor:middle;font-family:inherit;font-weight:900;fill:var(--on)}
+.answer .face-fill{fill:var(--sign)}.answer .face-line{fill:none;stroke:var(--on);stroke-width:5}
+.answer{--sign:var(--red);--on:#fff}
+.answer.delayed{--sign:#fff;--on:#17130a}
+.answer.unavailable{--sign:#5a5c63}
+.answer.off{--sign:#17130a}
+.answer h2{font-weight:900;font-size:clamp(28px,5vw,46px);line-height:1.08;margin:10px 0 8px;text-wrap:balance}
+.answer p{margin:4px 0;font-size:18px}
+.answer .kind{display:inline-block;margin:0;padding:6px 12px 3px;border-radius:6px;background:var(--ink);color:#fff;font-size:16px;font-weight:700}
+.samples{display:flex;flex-wrap:wrap;gap:8px}
+.samples button{width:auto;height:auto;min-height:48px;background:#fff;color:var(--ink);padding:6px 16px 3px}
+.samples button[aria-pressed=true],.samples #ro-save{background:var(--ink);color:#fff}
+.page dl{margin:0;border-top:3px solid var(--ink)}
+.page dl div{display:flex;justify-content:space-between;gap:16px;padding:13px 0 10px;border-bottom:1px solid var(--ink)}
+.page dt{font-weight:700}.page dd{margin:0;text-align:right}
+@media(max-width:560px){.page .cols,.answer{grid-template-columns:minmax(0,1fr)}.answer{gap:16px}.answer svg{width:min(62vw,30dvh)}}
+.page a:not(.nav){color:inherit;font-weight:700}
+.page dd{font-variant-numeric:tabular-nums}
+.map{display:block;width:100%;background:#2b2c30;border-radius:12px}
+#m-bus{transition:transform 1s linear}
+#accuracy{height:auto;min-height:54px}
+.map text{fill:#fff;font:700 15px Overpass,Arial,sans-serif}
+#key-form{flex-wrap:wrap;max-width:none}
+#key-form label{width:100%;font-weight:700}
+#key{flex:1 1 200px}
+@media(max-width:700px){#key{flex:none}}
+.speed{border:0;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:6px 22px}
+.speed label{display:flex;align-items:center;gap:8px;min-height:44px}
+.speed input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}
+.trouble{display:grid;gap:8px;margin:18px 0}
+.trouble button{background:#fff;color:var(--ink);text-align:left;white-space:normal;height:auto;min-height:54px;padding:9px 16px 6px}
+.trouble button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.trouble button:disabled{opacity:.55;cursor:default}
+#bus-note{font-weight:700;min-height:1.45em}
+.grid{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.grid th,.grid td{text-align:left;padding:9px 8px 6px 0;border-bottom:1px solid var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="glass" x2=".5" y2="1"><stop stop-color="var(--glass1)"/><stop offset="1" stop-color="var(--glass2)"/></linearGradient>
+    <clipPath id="pane"><rect x="9" y="8" width="172" height="184" rx="16"/></clipPath>
+    <symbol id="wheel" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="100" fill="#0e0d0c"/><circle cx="100" cy="102" r="86" fill="#2b2a28"/>
+      <circle cx="100" cy="102" r="56" fill="#d9d5ca"/><path d="M46 116a56 56 0 0 0 108 0 60 60 0 0 1-108 0" fill="#99958b"/>
+      <circle cx="100" cy="102" r="22" fill="#5b5850"/>
+      <g fill="#3b3934"><circle cx="100" cy="64" r="6"/><circle cx="133" cy="83" r="6"/><circle cx="133" cy="121" r="6"/><circle cx="100" cy="140" r="6"/><circle cx="67" cy="121" r="6"/><circle cx="67" cy="83" r="6"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="name">Stopside</div>
+  <a class="nav" id="nav" href="#stops">Find my stop</a>
+</header>
+
+<div class="windows" id="windows" aria-hidden="true"></div>
+
+<main>
+  <div class="copy">
+    <h1>Stop guessing when your bus will show up.</h1>
+    <p class="pitch">We’re building an app that shows when your school bus will reach your stop, and tells you early if it’s running late.</p>
+    <form id="waitlist" novalidate>
+      <label class="vh" for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email" aria-describedby="note" required>
+      <button id="join">Join the waitlist</button>
+    </form>
+    <p class="note" id="note" role="status">Under 13? Ask a parent to sign up for you.</p>
+  </div>
+  <div class="sign" id="sign" role="img" aria-label="Example alert on a stop sign: your bus is 2 minutes away">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M59 3h82l56 56v82l-56 56H59L3 141V59z" fill="#8d0b20"/>
+      <path d="M59 0h82l56 56v82l-56 56H59L3 138V56z" fill="var(--red)"/>
+      <path d="M62 9h76l50 50v76l-50 50H62l-50-50V59z" fill="none" stroke="#fff" stroke-width="5"/>
+      <g class="face"><text id="big" x="100" y="108" font-size="54">2 min</text><text id="small" x="100" y="137" font-size="21">to your stop</text></g>
+    </svg>
+  </div>
+</main>
+
+<div class="low" aria-hidden="true">
+  <svg class="w1"><use href="#wheel"/></svg><svg class="w2"><use href="#wheel"/></svg>
+</div>
+
+<section id="stops" class="page" aria-label="My bus">
+  <h1>When’s my bus?</h1>
+  <p id="stops-note" role="status"></p>
+
+  <form class="join" id="account" novalidate hidden>
+    <div class="samples">
+      <button type="button" id="mode-new" aria-pressed="true">I have a passkey</button>
+      <button type="button" id="mode-old" aria-pressed="false">Sign in</button>
+    </div>
+    <p id="account-help"></p>
+    <label id="code-row">Passkey <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+    <label>Email <input id="a-email" type="email" autocomplete="username" inputmode="email"></label>
+    <label>Password <input id="a-pass" type="password" autocomplete="new-password"></label>
+    <button id="a-go">Create my account</button>
+  </form>
+
+  <form class="join" id="add" novalidate hidden>
+    <label>Passkey <input id="code2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+    <button id="add-go">Use this passkey</button>
+  </form>
+
+  <div id="mine" hidden>
+    <label id="pick">Student <select id="who"></select></label>
+    <p id="where"></p>
+    <div class="answer" id="answer" hidden></div>
+    <p class="note" id="made-up" hidden>This is a made-up route for testing, not a real bus.</p>
+  </div>
+
+  <p class="links" id="signed-in" hidden>
+    <span>Signed in as <b id="me"></b></span>
+    <button type="button" class="link" id="add-open">Add another passkey</button>
+    <a href="#staff" id="to-staff" hidden>Staff page</a>
+    <button type="button" class="link" id="sign-out">Sign out</button>
+  </p>
+</section>
+
+<section id="staff" class="page" aria-label="Staff page">
+  <h1>Staff</h1>
+  <p id="staff-note" role="status">Checking who you are…</p>
+  <div class="secret" id="secret" hidden>
+    <p id="secret-what"></p>
+    <output id="secret-code"></output>
+    <button type="button" id="secret-copy">Copy</button>
+    <button type="button" id="secret-done">Done</button>
+  </div>
+  <div id="staff-tools" hidden>
+    <div class="samples" id="tabs">
+      <button type="button" data-tab="today" aria-pressed="true">Today</button>
+      <button type="button" data-tab="people" aria-pressed="false">Students</button>
+      <button type="button" data-tab="routes" aria-pressed="false">Routes</button>
+      <button type="button" data-tab="buses" aria-pressed="false">Buses</button>
+      <button type="button" data-tab="team" aria-pressed="false">Staff</button>
+    </div>
+    <div id="tab-today"></div>
+    <div id="tab-people" hidden>
+      <form class="join wide" id="student-form" novalidate>
+        <label>Student’s name <input id="st-name" maxlength="80" autocomplete="off"></label>
+        <label>Stop <select id="st-stop"></select></label>
+        <button>Add student</button>
+      </form>
+      <div id="people"></div>
+    </div>
+    <div id="tab-routes" hidden>
+      <div id="routes"></div>
+      <button type="button" id="route-new">Add a route</button>
+      <form class="join full" id="route-form" novalidate hidden>
+        <h2 id="route-title"></h2>
+        <label>Route name <input id="ro-name" autocomplete="off"></label>
+        <label>Usual bus <select id="ro-bus"></select></label>
+        <label>Time zone <select id="ro-zone"></select></label>
+        <label class="tick"><input type="checkbox" id="ro-sample"> This is a made-up route for testing</label>
+        <p>Stops in driving order. To get a map position, right-click the stop in Google Maps and click the two numbers to copy them.</p>
+        <div id="ro-stops"></div>
+        <button type="button" id="ro-add" class="plain">Add a stop</button>
+        <p id="route-note" role="status"></p>
+        <div class="samples"><button id="ro-save">Save route</button><button type="button" id="ro-close">Close without saving</button></div>
+      </form>
+    </div>
+    <div id="tab-buses" hidden>
+      <form class="join wide" id="bus-form" novalidate>
+        <label>Bus name or number <input id="bu-name" maxlength="80" autocomplete="off"></label>
+        <button>Add bus</button>
+      </form>
+      <div id="buses"></div>
+    </div>
+    <div id="tab-team" hidden>
+      <div id="team"></div>
+      <button type="button" id="staff-key">Make a staff passkey</button>
+    </div>
+    <p class="links"><a href="#stops">My bus and sign out</a><a href="#bus">Pretend bus</a></p>
+  </div>
+</section>
+
+<section id="bus" class="page" aria-label="Pretend bus">
+  <h1>Pretend bus</h1>
+  <p id="bus-gate" role="status">Checking who you are…</p>
+  <div id="bus-tools" hidden>
+  <p class="pitch">Drives the made-up route and saves its location every 10 seconds. Keep this page open while it drives.</p>
+  <div class="cols">
+    <div>
+      <svg class="map" id="map" viewBox="0 0 400 520" role="img" aria-label="The made-up route with its stops and the pretend bus"></svg>
+      <p class="note">Yellow bus: where it really is. White ring: the last location saved.</p>
+    </div>
+    <div>
+      <label class="field">Route <select id="r-pick"></select></label>
+      <form id="key-form" novalidate>
+        <label for="key">Bus key</label>
+        <input id="key" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="From the staff page">
+        <button id="drive">Start the bus</button>
+      </form>
+      <fieldset class="speed" id="speed">
+        <legend class="vh">Speed</legend>
+        <label><input type="radio" name="speed" id="fast" value="13" checked> Fast, about 2 minutes</label>
+        <label><input type="radio" name="speed" id="real" value="1"> Real speed</label>
+      </fieldset>
+      <p id="bus-note" role="status"></p>
+      <div class="trouble" id="trouble">
+        <button type="button" id="late" aria-pressed="false" disabled>Run late</button>
+        <button type="button" id="silent" aria-pressed="false" disabled>Go silent</button>
+        <button type="button" id="off" aria-pressed="false" disabled>Leave the route</button>
+      </div>
+      <dl>
+        <div><dt>Locations saved</dt><dd id="b-count">0</dd></div>
+        <div><dt>Saved in order</dt><dd id="b-order">–</dd></div>
+        <div><dt>Last one saved</dt><dd id="b-age">–</dd></div>
+        <div><dt>Behind schedule</dt><dd id="b-late">–</dd></div>
+        <div><dt>Distance from route</dt><dd id="b-off">–</dd></div>
+      </dl>
+    </div>
+  </div>
+  <h2>Arrival times</h2>
+  <p>Worked out by the database from the saved locations.</p>
+  <table class="grid" id="board"><thead><tr><th>Stop</th><th>Arrival</th></tr></thead><tbody></tbody></table>
+
+  <h2>What students see</h2>
+  <p>Examples to show people. Ask what they think each one means before you explain it.</p>
+  <div class="samples" id="samples"></div>
+  <div class="answer" id="sample" hidden></div>
+
+  <h2>Accuracy test</h2>
+  <p>Sends 20 pretend trips through the same calculation, with random traffic, stop times and GPS error. Then it checks every “10 minutes away” against when the bus really came.</p>
+  <button type="button" id="accuracy">Run 20 test trips</button>
+  <p id="acc-note" role="status"></p>
+  <dl id="acc" hidden>
+    <div><dt>Within 2 minutes (goal: 80% or more)</dt><dd id="acc-good"></dd></div>
+    <div><dt>Bus came over 2 minutes early (goal: under 5%)</dt><dd id="acc-early"></dd></div>
+    <div><dt>Predictions checked</dt><dd id="acc-count"></dd></div>
+  </dl>
+
+  <h2>Latest saved locations</h2>
+  <table class="grid" id="saved"><thead><tr><th>Number</th><th>Time</th><th>Map position</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<script>
+{
+  // From your Supabase project's API settings. While empty, no email is saved.
+  // Use the PUBLISHABLE key only. Never put a secret or service_role key here.
+  const SUPABASE_URL = "https://ivpvvinwbzwdiumoybvl.supabase.co";  // like https://abcdefgh.supabase.co
+  const SUPABASE_KEY = "sb_publishable_dIL1ToN3Xm8vPAP7YkNMyA_uzJ3--Q8";  // starts with sb_publishable_
+
+  const $ = id => document.getElementById(id);
+
+  // Students in the windows: skin, hair colour, shirt, hair drawing
+  const face = (skin, hair, shirt, style) => `
+    <path d="M38 200c0-38 24-52 57-52s57 14 57 52z" fill="${shirt}"/>
+    <g fill="${hair}">${style}</g>
+    <path d="M84 132h22v22a11 9 0 0 1-22 0z" fill="${skin}"/>
+    <ellipse cx="95" cy="112" rx="29" ry="32" fill="${skin}"/>
+    <path d="M64 108c-2-34 14-44 32-44s33 12 30 44c-8-6-10-16-12-22-12 8-34 8-42 4-2 8-4 14-8 18" fill="${hair}"/>
+    <g fill="#17130a"><circle cx="85" cy="113" r="3"/><circle cx="106" cy="113" r="3"/></g>
+    <path d="M87 126q9 8 17 0" fill="none" stroke="#17130a" stroke-width="3" stroke-linecap="round"/>`;
+  const kids = [
+    face("#8a5636", "#1f1512", "#c8102e", '<circle cx="66" cy="72" r="17"/><circle cx="125" cy="72" r="17"/>'),
+    "",
+    face("#f0c19c", "#8b3f1d", "#1e5f8c", '<path d="M62 98c-8 30-4 56 0 64h66c6-14 6-44 0-64z"/>'),
+    face("#c98d5e", "#2a1c17", "#f4f0e4", ""),
+    "",
+    face("#e3aa7d", "#15110f", "#2f7d5b", '<path d="M118 70c34-4 36 40 24 66-2-26-8-40-24-44z"/>'),
+    face("#6d422a", "#120d0b", "#f08a24", '<circle cx="72" cy="80" r="15"/><circle cx="84" cy="66" r="15"/><circle cx="106" cy="66" r="15"/><circle cx="119" cy="80" r="15"/>')
+  ];
+  $("windows").innerHTML = [...kids, ...kids].map(k => `<svg viewBox="0 0 190 200">
+    <g clip-path="url(#pane)"><rect width="190" height="200" fill="url(#glass)"/>${k}
+    <path d="M20 200 100 0h34L54 200zM76 200 156 0h12L88 200z" fill="#fff" opacity=".2"/></g>
+    <rect x="9" y="50" width="172" height="7" fill="#17130a"/></svg>`).join("");
+
+  // The sign plays through three alerts once, then stays on the last
+  const alerts = [["9 min", "to your stop"], ["5 min", "late today"], ["2 min", "to your stop"]];
+  const show = ([a, b]) => { $("big").textContent = a; $("small").textContent = b; };
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    show(alerts[0]);
+    alerts.slice(1).forEach((a, i) => setTimeout(() => {
+      $("sign").classList.add("swap");
+      setTimeout(() => { show(a); $("sign").classList.remove("swap"); }, 220);
+    }, 3200 * (i + 1)));
+  }
+
+  const say = (text, kind = "") => { $("note").textContent = text; $("note").className = "note " + kind; };
+  $("email").addEventListener("input", () => $("email").removeAttribute("aria-invalid"));
+  $("waitlist").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("email"), join = $("join");
+    email.value = email.value.trim();
+    if (!email.value || !email.checkValidity()) {
+      email.setAttribute("aria-invalid", "true");
+      email.focus();
+      return say("Enter a full email address, like name@example.com.", "bad");
+    }
+    if (!SUPABASE_URL || !SUPABASE_KEY) return say("Sign-ups aren’t open yet, so your email wasn’t saved.", "bad");
+    join.disabled = true;
+    say("Adding you…");
+    try {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Prefer: "return=minimal" },
+        body: JSON.stringify({ email: email.value.toLowerCase() })
+      });
+      // 409 means this email is already on the list
+      if (!res.ok && res.status !== 409) throw new Error(res.status);
+      e.target.reset();
+      say("You’re on the list. We’ll email you when it’s ready.", "good");
+    } catch {
+      say("That didn’t go through. Check your connection and try again.", "bad");
+    } finally { join.disabled = false; }
+  });
+
+  // ---------- Signing in ----------
+  const SAVED = "session";
+  let session = null; // { access, refresh, until, email }
+  const loadSession = () => { try { session = JSON.parse(localStorage.getItem(SAVED)); } catch { /* storage is off: stays signed in until the page closes */ } };
+  const keepSession = x => {
+    session = x;
+    try { x ? localStorage.setItem(SAVED, JSON.stringify(x)) : localStorage.removeItem(SAVED); } catch { /* storage is off */ }
+  };
+  loadSession();
+  const auth = async (path, body, token) => {
+    const res = await fetch(SUPABASE_URL + "/auth/v1/" + path, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+      body: JSON.stringify(body ?? {}),
+      signal: AbortSignal.timeout(12000)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(authWords[data.error_code] ?? "Signing in didn’t work: " + (data.msg ?? "error " + res.status) + "."), { status: res.status });
+    if (data.access_token) keepSession({ access: data.access_token, refresh: data.refresh_token, until: Date.now() + data.expires_in * 1000, email: data.user.email });
+    return data;
+  };
+  const authWords = {
+    invalid_credentials: "That email and password don’t match an account.",
+    user_already_exists: "That email already has an account. Choose Sign in, then add your passkey.",
+    email_exists: "That email already has an account. Choose Sign in, then add your passkey.",
+    email_address_invalid: "That email address can’t be used. Try another one.",
+    weak_password: "Choose a longer password that’s harder to guess.",
+    email_not_confirmed: "Open the link in the email we sent you, then sign in.",
+    over_email_send_rate_limit: "Too many emails were sent. Wait an hour, then try again.",
+    over_request_rate_limit: "Too many tries. Wait a few minutes, then try again.",
+    signup_disabled: "New accounts are turned off right now."
+  };
+  // A sign-in lasts an hour, then swaps itself for a new one. Only one tab at a time may do that.
+  const token = async () => {
+    if (!session) return null;
+    if (session.until - Date.now() > 60000) return session.access;
+    const renew = async () => {
+      loadSession(); // another tab may have done it already
+      if (!session || session.until - Date.now() > 60000) return;
+      try { await auth("token?grant_type=refresh_token", { refresh_token: session.refresh }); }
+      catch (err) { if (err.status >= 400 && err.status < 500 && err.status !== 429) keepSession(null); else throw err; }
+    };
+    await (navigator.locks ? navigator.locks.request("session", renew) : renew());
+    return session?.access ?? null;
+  };
+
+  const api = async (path, body) => {
+    const byKey = body?.p_key !== undefined; // the bus proves itself with its key, not an account
+    const access = byKey ? null : await token();
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: body ? "POST" : "GET",
+      headers: { apikey: SUPABASE_KEY, ...(body && { "Content-Type": "application/json" }), ...(access && { Authorization: "Bearer " + access }) },
+      body: body && JSON.stringify(body),
+      signal: AbortSignal.timeout(9000)
+    });
+    if (res.ok) return res.status === 204 ? null : res.json();
+    const { message = "", code } = await res.json().catch(() => ({}));
+    const file = [[/^rpc.(redeem|is_staff)/, "step-6a-passkeys.sql"], [/^rpc.(my_bus|staff)/, "step-6b-staff-page.sql"], [/^(stops|routes)/, "step-2-routes.sql"], [/^(locations|rpc.(report|finish))/, "step-3-pretend-bus.sql"], [/^student/, "step-5-student-page.sql"], [/./, "step-4-arrival-times.sql"]].find(f => f[0].test(path))[1];
+    if (res.status === 404) throw new Error("Part of the database isn’t set up yet. Run " + file + " in Supabase, then refresh.");
+    if (code === "28000" && byKey) throw new Error("That bus key isn’t right. Make a new one on the staff page, under Buses.");
+    if (code === "22023") throw new Error(message + ".");
+    if (res.status === 401) throw new Error("Please sign in again.");
+    throw new Error("The database refused that request: " + (message || "error " + res.status) + ".");
+  };
+  const clock = t => { const [h, m] = t.split(":"); return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); };
+  const explain = err => err instanceof TypeError || err.name === "TimeoutError" ? "Couldn’t reach the database. Check your connection." : err.message;
+  const sayStop = text => { $("stops-note").textContent = text; };
+
+  const FRESH = 60, STALE = 180; // seconds: Live up to 1 minute old, Unavailable after 3
+  const ago = secs => secs < 5 ? "just now" : secs < 60 ? Math.floor(secs) + " seconds ago" : secs < 120 ? "1 minute ago" : Math.floor(secs / 60) + " minutes ago";
+  const minutes = n => n + (n === 1 ? " minute" : " minutes");
+  const atTime = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  // Decide what to tell a student. `now` is the database's clock, in milliseconds.
+  const answer = (b, now) => {
+    const planned = "Scheduled time: " + clock(b.scheduled_time);
+    if (b.cancelled) return { look: "off", kind: "Not running", sign: ["No bus", "today"], title: "Today’s bus is cancelled" };
+    if (b.arrived_at) return now - Date.parse(b.arrived_at) < 20000 && !b.ended_at
+      ? { look: "live", kind: "Live", sign: ["Here", "at your stop"], title: "Your bus is at your stop" }
+      : { look: "off", kind: "Bus has passed", sign: ["Gone", "at " + atTime(b.arrived_at)], title: "The bus already passed your stop", lines: ["It was there at " + atTime(b.arrived_at) + "."] };
+    if (!b.started_at) return { look: "off", kind: "Not running", sign: [clock(b.scheduled_time).split(" ")[0], "scheduled"], title: "Your bus hasn’t started yet", lines: ["It’s scheduled to start at " + clock(b.starts_at) + " and reach your stop at " + clock(b.scheduled_time) + "."] };
+    if (b.ended_at) return { look: "off", kind: "Not running", sign: ["Ended", "today’s trip"], title: "Today’s trip has ended", lines: ["We didn’t see the bus reach your stop.", planned] };
+    const age = b.located_at ? (now - Date.parse(b.located_at)) / 1000 : Infinity;
+    const seen = b.located_at ? "Last update " + ago(age) : "No update yet";
+    if (age > STALE || !b.on_route || !b.arrives_at) return { look: "unavailable", kind: "Unavailable", sign: ["?", "no location"], title: "We can’t locate your bus right now", lines: [planned, seen] };
+    const left = (Date.parse(b.arrives_at) - now) / 60000, whole = Math.floor(left); // round down: better early than missed
+    if (age > FRESH) return { look: "delayed", kind: "Delayed data", sign: whole < 1 ? ["Soon", "last we knew"] : ["~" + whole, whole === 1 ? "minute" : "minutes"], title: whole < 1 ? "Your bus may be arriving now" : "About " + minutes(whole), lines: [seen, "This may have changed since then."] };
+    if (whole < 1) return { look: "live", kind: "Live", sign: ["Now", "arriving"], title: "Arriving now", lines: [seen] };
+    // Over 5 minutes away, show a range. In test trips about 9 in 10 buses came inside it.
+    const low = Math.floor(left * 0.85), high = Math.ceil(left * 1.2);
+    return left < 5
+      ? { look: "live", kind: "Live", sign: [whole, whole === 1 ? "minute" : "minutes"], title: "Arriving in " + minutes(whole), lines: [seen] }
+      : { look: "live", kind: "Live", sign: [low + "–" + high, "minutes"], title: "Arriving in " + low + " to " + high + " minutes", lines: [seen] };
+  };
+
+  // Put an answer on the page, touching only the words that changed
+  const showAnswer = (box, a) => {
+    if (!box.firstChild) box.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><path class="face-fill" d="M59 0h82l56 56v82l-56 56H59L3 138V56z"/><path class="face-line" d="M62 9h76l50 50v76l-50 50H62l-50-50V59z"/><text x="100" y="110"></text><text x="100" y="138" font-size="19"></text></svg><div><div role="status"><p class="kind"></p><h2></h2></div><p></p><p></p></div>`;
+    const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
+    const [big, small] = box.querySelectorAll("text"), word = String(a.sign[0]);
+    box.className = "answer " + a.look;
+    big.setAttribute("font-size", word.length < 3 ? 92 : word.length < 5 ? 62 : 46);
+    put(big, word);
+    put(small, a.sign[1]);
+    put(box.querySelector(".kind"), a.kind);
+    put(box.querySelector("h2"), a.title);
+    const lines = box.lastChild.querySelectorAll(":scope > p");
+    lines.forEach((l, i) => put(l, a.lines?.[i] ?? ""));
+    box.hidden = false;
+  };
+
+  // ---------- The student page ----------
+  const mine = { rows: [], staff: false, skew: 0, asked: 0, loaded: false };
+  const onStudentPage = () => location.hash === "#stops" && !document.hidden;
+  const chosen = () => mine.rows.find(r => String(r.student_id) === $("who").value) ?? mine.rows[0];
+  const drawAnswer = () => {
+    const row = chosen();
+    if (!row) return;
+    $("where").textContent = row.stop + ", " + row.route + (row.bus ? ". " + (row.is_substitute ? "Different bus today: " : "Bus: ") + row.bus : "");
+    $("made-up").hidden = !row.is_sample;
+    showAnswer($("answer"), answer(row, Date.now() + mine.skew));
+  };
+  // Show the part of the page that fits: sign in, add a passkey, or the bus
+  const layout = () => {
+    const signedIn = !!session, linked = mine.rows.length > 0;
+    $("account").hidden = signedIn;
+    $("signed-in").hidden = !signedIn;
+    $("me").textContent = session?.email ?? "";
+    $("mine").hidden = !signedIn || !linked;
+    $("to-staff").hidden = !mine.staff;
+    if (!signedIn) $("add").hidden = true;
+    else if (mine.loaded && !linked && !mine.staff) $("add").hidden = false;
+    $("add-open").hidden = !$("add").hidden;
+    $("pick").hidden = mine.rows.length < 2;
+    const ids = mine.rows.map(r => r.student_id).join();
+    if ($("who").dataset.ids !== ids) {
+      const before = $("who").value;
+      $("who").dataset.ids = ids;
+      $("who").replaceChildren(...mine.rows.map(r => new Option(r.student, r.student_id)));
+      if (mine.rows.some(r => String(r.student_id) === before)) $("who").value = before;
+    }
+    drawAnswer();
+  };
+  const forget = () => Object.assign(mine, { rows: [], staff: false, loaded: false, asked: mine.asked + 1 });
+  const refresh = async () => {
+    const turn = ++mine.asked;
+    if (session) try {
+      const [rows, staff] = await Promise.all([api("rpc/my_bus", {}), api("rpc/is_staff", {})]);
+      if (turn !== mine.asked) return; // a newer request is on its way
+      const hadSome = mine.rows.length > 0;
+      Object.assign(mine, { rows, staff, loaded: true });
+      if (rows.length) mine.skew = Date.parse(rows[0].server_time) - Date.now();
+      if (mine.note !== "keep" || (hadSome && !rows.length)) sayStop(rows.length ? "" : hadSome ? "Your access was removed. Ask the school or bus company for a new passkey." : staff ? "You’re signed in as staff." : "Enter the passkey from your school or bus company.");
+      if (hadSome && !rows.length) mine.note = "keep";
+    } catch (err) {
+      if (turn !== mine.asked) return;
+      // Keep the last answer: it turns to Delayed, then Unavailable, as it gets older
+      if (session) sayStop(explain(err));
+    }
+    if (!session && mine.loaded) { forget(); sayStop("Please sign in again."); }
+    layout();
+  };
+  const passkeyWords = {
+    wrong: "That passkey isn’t right. Check it and try again.",
+    used: "That passkey was already used. Each one works once, so ask for a new one.",
+    expired: "That passkey has expired. Ask for a new one.",
+    blocked: "Too many wrong passkeys. Wait 15 minutes, then try again."
+  };
+  const redeem = async code => {
+    const result = await api("rpc/redeem_passkey", { p_code: code });
+    mine.note = result === "ok" ? "" : "keep";
+    if (result === "ok") { $("add").hidden = true; $("code2").value = ""; }
+    await refresh();
+    if (result !== "ok") { $("add").hidden = false; $("add-open").hidden = true; sayStop(passkeyWords[result]); }
+  };
+  let making = true; // making a new account, or signing in to an old one
+  const setMode = isNew => {
+    making = isNew;
+    $("mode-new").setAttribute("aria-pressed", isNew);
+    $("mode-old").setAttribute("aria-pressed", !isNew);
+    $("code-row").hidden = !isNew;
+    $("a-pass").autocomplete = isNew ? "new-password" : "current-password";
+    $("a-go").textContent = isNew ? "Create my account" : "Sign in";
+    $("account-help").textContent = isNew ? "Your school or bus company gives you a passkey. It works once, then you sign in with your email and password." : "Use the email and password you chose.";
+    sayStop("");
+  };
+  $("mode-new").addEventListener("click", () => setMode(true));
+  $("mode-old").addEventListener("click", () => setMode(false));
+  const cleanCode = text => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const badCode = input => {
+    if (cleanCode(input.value).length === 12) return false;
+    sayStop("A passkey has 12 letters and numbers, like XXXX-XXXX-XXXX.");
+    input.focus();
+    return true;
+  };
+  const working = async (button, job) => {
+    button.disabled = true;
+    try { await job(); } catch (err) { sayStop(explain(err)); layout(); }
+    button.disabled = false;
+  };
+  $("account").addEventListener("submit", e => {
+    e.preventDefault();
+    const email = $("a-email").value.trim(), password = $("a-pass").value, code = $("code").value;
+    if (making && badCode($("code"))) return;
+    if (!email || !$("a-email").checkValidity()) { sayStop("Enter a full email address, like name@example.com."); return $("a-email").focus(); }
+    if (making ? password.length < 8 : !password) { sayStop(making ? "Choose a password with at least 8 characters." : "Enter your password."); return $("a-pass").focus(); }
+    working($("a-go"), async () => {
+      const data = await auth(making ? "signup" : "token?grant_type=password", { email, password });
+      if (!data.access_token) {
+        setMode(false);
+        return sayStop("Check your email and open the link we sent. Then sign in here and enter your passkey.");
+      }
+      $("a-pass").value = $("code").value = "";
+      mine.note = "";
+      if (making) { layout(); $("code2").value = code; await redeem(code); } else await refresh();
+    });
+  });
+  $("add").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!badCode($("code2"))) working($("add-go"), () => redeem($("code2").value));
+  });
+  $("add-open").addEventListener("click", () => { $("add").hidden = false; $("add-open").hidden = true; $("code2").focus(); });
+  $("sign-out").addEventListener("click", () => {
+    const access = session?.access;
+    keepSession(null);
+    forget();
+    mine.note = "";
+    if (access) auth("logout?scope=local", {}, access).catch(() => { /* already signed out on this device */ });
+    setMode(false);
+    sayStop("You’re signed out.");
+    layout();
+  });
+  $("who").addEventListener("change", drawAnswer);
+  const openStops = () => { layout(); return refresh(); };
+  setMode(true);
+  setInterval(() => { if (onStudentPage()) drawAnswer(); }, 1000);
+  setInterval(() => { if (onStudentPage() && session) refresh(); }, 10000);
+  document.addEventListener("visibilitychange", () => { if (onStudentPage()) refresh(); });
+  addEventListener("storage", e => { // signed in or out in another tab
+    if (e.key !== SAVED) return;
+    const was = session?.email;
+    loadSession();
+    if (session?.email !== was) { forget(); mine.note = ""; sayStop(""); openStops(); if (location.hash === "#bus") openBus(); if (location.hash === "#staff") openStaff(); }
+  });
+
+  // ---------- The pretend bus ----------
+  const SEND_EVERY = 10, WAIT_AT_STOP = 20, LATE_PACE = 0.4, OFF_BY = 700; // seconds, seconds, share of normal speed, metres
+  const M = 111320; // metres in one degree of latitude
+  let route = null, trip = null;
+
+  // Where the bus is after `p` seconds of normal driving, `off` metres to the side of the route
+  const place = (stops, p, off) => {
+    let i = stops.length - 2;
+    while (i > 0 && p < stops[i].at) i--;
+    const a = stops[i], b = stops[i + 1], leave = a.at + (i ? WAIT_AT_STOP : 0);
+    const f = Math.min(1, Math.max(0, (p - leave) / (b.at - leave)));
+    const wide = M * Math.cos(a.lat * Math.PI / 180);
+    const x = (b.lng - a.lng) * wide, y = (b.lat - a.lat) * M, len = Math.hypot(x, y);
+    return {
+      lat: a.lat + (b.lat - a.lat) * f - x / len * off / M,
+      lng: a.lng + (b.lng - a.lng) * f + y / len * off / wide,
+      text: f === 0 && i ? "Stopped at " + a.name : f === 1 ? "Arrived at " + b.name : "Next stop: " + b.name
+    };
+  };
+
+  const loadRoute = async () => {
+    const rows = await api("stops?select=id,route_id,name,lat,lng,scheduled_time,routes!inner(name,is_sample)&routes.is_sample=is.true&order=route_id,stop_order");
+    const secs = t => t.split(":").reduce((n, x) => n * 60 + +x, 0);
+    const routes = new Map(rows.map(s => [String(s.route_id), s.routes.name])), pick = $("r-pick"), before = pick.value;
+    pick.replaceChildren(...[...routes].map(([id, name]) => new Option(name, id)));
+    if (routes.has(before)) pick.value = before;
+    const mine = rows.filter(s => String(s.route_id) === pick.value);
+    if (mine.length < 2) throw new Error("There’s no made-up route to drive. Add one on the staff page and tick “made-up route”.");
+    const stops = mine.map(s => ({ ...s, at: secs(s.scheduled_time) - secs(mine[0].scheduled_time) }));
+    const lats = stops.map(s => s.lat), lngs = stops.map(s => s.lng);
+    const top = Math.max(...lats), left = Math.min(...lngs), squeeze = Math.cos(top * Math.PI / 180);
+    const scale = Math.min(270 / Math.max(1e-6, (Math.max(...lngs) - left) * squeeze), 420 / Math.max(1e-6, top - Math.min(...lats)));
+    route = { id: mine[0].route_id, stops, xy: q => [65 + (q.lng - left) * squeeze * scale, 50 + (top - q.lat) * scale] };
+  };
+
+  const el = (tag, attrs, text = "") => {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    e.textContent = text;
+    return e;
+  };
+  const drawRoute = () => {
+    const at = route.stops.map(route.xy), line = { points: at.join(" "), fill: "none", "stroke-linejoin": "round" };
+    const busIcon = el("g", { id: "m-bus" });
+    busIcon.append(
+      el("rect", { x: -19, y: -13, width: 38, height: 22, rx: 5, fill: "#ffc20e", stroke: "#17130a", "stroke-width": 2 }),
+      ...[-14, -3, 8].map(x => el("rect", { x, y: -9, width: 7, height: 7, rx: 1, fill: "#17130a" })),
+      ...[-10, 10].map(cx => el("circle", { cx, cy: 10, r: 5, fill: "#17130a", stroke: "#fff", "stroke-width": 1.5 })));
+    $("map").replaceChildren(
+      el("polyline", { ...line, stroke: "#5d5f66", "stroke-width": 14, "stroke-linecap": "round" }),
+      el("polyline", { ...line, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "10 10" }),
+      ...at.flatMap(([x, y], i) => {
+        const flip = x > 200;
+        return [el("circle", { cx: x, cy: y, r: 9, fill: "#c8102e", stroke: "#fff", "stroke-width": 3 }),
+          el("text", { x: x + (flip ? -20 : 20), y: y + (flip ? -8 : 18), "text-anchor": flip ? "end" : "start" }, route.stops[i].name)];
+      }),
+      el("circle", { id: "m-ring", r: 25, fill: "none", stroke: "#fff", "stroke-width": 3, visibility: "hidden" }), busIcon);
+    move("m-bus", route.stops[0]);
+  };
+  const move = (id, q) => $(id).style.transform = "translate(" + route.xy(q).map(n => n.toFixed(1) + "px").join(",") + ")";
+  const openBus = async () => {
+    const gate = text => { $("bus-gate").textContent = text; $("bus-gate").hidden = !text; $("bus-tools").hidden = !!text; };
+    try {
+      if (!session || !(await api("rpc/is_staff", {}))) return gate("This page is for staff. Go to Home, then Find my stop, and sign in with a staff account.");
+    } catch (err) { return gate(explain(err)); }
+    gate("");
+    if (trip && !trip.done) return; // still driving
+    try { await loadRoute(); drawRoute(); route.cancelled = await isCancelled(); } catch (err) { route = null; $("bus-note").textContent = explain(err); }
+  };
+
+  const drawBoard = t => {
+    const now = Date.now() + t.skew;
+    $("board").tBodies[0].replaceChildren(...t.board.map(b => {
+      const tr = document.createElement("tr"), left = Math.max(0, Math.round((Date.parse(b.arrives_at) - now) / 1000));
+      tr.insertCell().textContent = b.name;
+      tr.insertCell().textContent = b.arrived_at ? "Arrived at " + new Date(b.arrived_at).toLocaleTimeString()
+        : t.done ? "Trip over" : !b.on_route ? "No estimate: off the route" : !b.arrives_at ? "No estimate yet"
+        : left < 90 ? "In " + left + " sec" : "In " + Math.round(left / 60) + " min";
+      return tr;
+    }));
+  };
+
+  // Read back what the database really saved, and check the order
+  const readBack = async t => {
+    const last = t.rows.at(-1)?.id ?? 0;
+    const rows = await api("locations?trip_id=eq." + t.id + "&id=gt." + last + "&select=id,lat,lng,recorded_at&order=id");
+    if (t !== trip) return;
+    t.rows.push(...rows.filter(x => x.id > (t.rows.at(-1)?.id ?? 0)));
+    if (!t.rows.length) return;
+    t.board = await api("arrival_board?trip_id=eq." + t.id + "&order=stop_order");
+    if (t !== trip) return;
+    drawBoard(t);
+    $("b-count").textContent = t.rows.length;
+    $("b-order").textContent = t.rows.every((x, i) => !i || Date.parse(x.recorded_at) > Date.parse(t.rows[i - 1].recorded_at)) ? "Yes" : "No";
+    move("m-ring", t.rows.at(-1));
+    $("m-ring").setAttribute("visibility", "visible");
+    $("saved").tBodies[0].replaceChildren(...t.rows.slice(-8).reverse().map((x, i) => {
+      const tr = document.createElement("tr");
+      for (const text of [t.rows.length - i, new Date(x.recorded_at).toLocaleTimeString(), x.lat.toFixed(4) + ", " + x.lng.toFixed(4)]) tr.insertCell().textContent = text;
+      return tr;
+    }));
+  };
+  const send = async t => {
+    if (t.sending) return;
+    t.sending = true;
+    const { lat, lng } = place(route.stops, t.p, t.side);
+    try {
+      await api("rpc/report_location", { p_key: t.key, p_trip_id: t.id, p_lat: lat, p_lng: lng, p_recorded_at: new Date(Date.now() + t.skew).toISOString() });
+      t.trouble = "";
+      await readBack(t);
+    } catch (err) { t.trouble = "Last location not saved. " + explain(err); }
+    t.sending = false;
+  };
+
+  const toggles = ["late", "silent", "off"];
+  const isOn = id => $(id).getAttribute("aria-pressed") === "true";
+  const setRunning = on => {
+    $("drive").textContent = on ? "Stop the bus" : "Start the bus";
+    $("key").disabled = $("speed").disabled = $("r-pick").disabled = on;
+    for (const id of toggles) { $(id).disabled = !on; $(id).setAttribute("aria-pressed", "false"); }
+  };
+  const finish = async (t, words) => {
+    t.done = true;
+    t.stopClock();
+    setRunning(false);
+    $("bus-note").textContent = words;
+    drawBoard(t);
+    try { await api("rpc/finish_trip", { p_key: t.key, p_trip_id: t.id }); } catch { /* the next trip closes this one */ }
+  };
+  const tick = async t => {
+    if (t.done) return;
+    const now = Date.now(), dt = Math.min(60, (now - t.last) / 1000), end = route.stops.at(-1).at;
+    t.last = now;
+    t.p = Math.min(end, t.p + dt * t.speed * (isOn("late") ? LATE_PACE : 1));
+    t.due += dt * t.speed;
+    const drift = (t.speed > 1 ? 70 : 25) * dt; // metres sideways
+    t.side += Math.max(-drift, Math.min(drift, (isOn("off") ? OFF_BY : 0) - t.side));
+    const q = place(route.stops, t.p, t.side), behind = Math.round((t.due - t.p) / 60);
+    move("m-bus", q);
+    const age = t.rows.length ? Math.max(0, Math.round((now + t.skew - Date.parse(t.rows.at(-1).recorded_at)) / 1000)) : null;
+    $("b-age").textContent = age === null ? "–" : age + " sec ago";
+    drawBoard(t);
+    $("b-late").textContent = behind < 1 ? "On time" : behind + " min";
+    $("b-off").textContent = Math.round(t.side) + " m";
+    $("bus-note").textContent = t.trouble || (route.cancelled ? "Cancelled today, so students see “No bus today”. " : "") + (isOn("silent") ? "Silent: driving, but sending nothing. " : "") + (t.side > 50 ? "Off the route. " : "") + q.text;
+    if (t.p >= end && !isOn("silent")) { // a silent bus can't report that it finished
+      t.done = true;
+      while (t.sending) await new Promise(r => setTimeout(r, 50));
+      await send(t);
+      return finish(t, t.trouble || "Trip finished at " + route.stops.at(-1).name + ".");
+    }
+    if (now >= t.nextSend) {
+      t.nextSend = Math.max(t.nextSend + SEND_EVERY * 1000, now + 1000);
+      if (!isOn("silent")) send(t);
+    }
+  };
+  // Browsers slow down timers in hidden tabs, but not inside a worker
+  const everySecond = run => {
+    try {
+      const url = URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 1000)"], { type: "text/javascript" }));
+      const w = new Worker(url);
+      w.onmessage = run;
+      return () => { w.terminate(); URL.revokeObjectURL(url); };
+    } catch {
+      const id = setInterval(run, 1000);
+      return () => clearInterval(id);
+    }
+  };
+
+  try { $("key").value = localStorage.getItem("bus-key") ?? ""; } catch { /* storage is off */ }
+  $("key-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (trip && !trip.done) return finish(trip, "Stopped.");
+    const key = $("key").value.trim();
+    if (!key) { $("key").focus(); $("bus-note").textContent = "Paste your bus key first."; return; }
+    $("drive").disabled = true;
+    try {
+      if (!route) { await loadRoute(); drawRoute(); }
+      const speed = $("fast").checked ? +$("fast").value : 1;
+      route.cancelled = await isCancelled();
+      const [r] = await api("rpc/start_trip", { p_key: key, p_route_id: route.id, p_pace: speed });
+      try { localStorage.setItem("bus-key", key); } catch { /* storage is off */ }
+      const now = Date.now();
+      const t = trip = { id: r.trip_id, key, skew: Date.parse(r.server_time) - now, speed,
+        p: 0, due: 0, side: 0, last: now, nextSend: now, rows: [], board: [], trouble: "" };
+      $("b-count").textContent = "0";
+      $("b-order").textContent = "–";
+      $("m-ring").setAttribute("visibility", "hidden");
+      $("saved").tBodies[0].replaceChildren();
+      $("board").tBodies[0].replaceChildren();
+      setRunning(true);
+      t.stopClock = everySecond(() => tick(t));
+      tick(t);
+    } catch (err) { $("bus-note").textContent = explain(err); }
+    $("drive").disabled = false;
+  });
+  for (const id of toggles) $(id).addEventListener("click", () => $(id).setAttribute("aria-pressed", !isOn(id)));
+
+  // ---------- The accuracy test ----------
+  const rand = (a, b) => a + Math.random() * (b - a);
+  // One trip at real speed that doesn't go to plan: [seconds, lat, lng] every 10 seconds
+  const testTrip = stops => {
+    const points = [], day = rand(0.8, 1.15); // some days the whole trip is slower
+    const jamAt = Math.random() < 0.25 ? rand(0, 1200) : Infinity, jamEnd = jamAt + rand(60, 180);
+    const wide = M * Math.cos(stops[0].lat * Math.PI / 180), gps = () => rand(-12, 12); // metres of GPS error
+    let now = 0;
+    const second = p => {
+      if (now % SEND_EVERY === 0) {
+        const q = place(stops, p, 0);
+        points.push([now, q.lat + gps() / M, q.lng + gps() / wide]);
+      }
+      now++;
+    };
+    for (let i = 0; i < stops.length - 1; i++) {
+      const pace = day * rand(0.88, 1.12), leave = stops[i].at + (i ? WAIT_AT_STOP : 0);
+      if (i) for (let wait = Math.round(rand(10, 35)); wait > 0; wait--) second(stops[i].at);
+      for (let p = leave; p < stops[i + 1].at; p += pace * (now > jamAt && now < jamEnd ? 0.4 : 1)) second(p);
+    }
+    for (let k = 0; k <= SEND_EVERY; k++) second(stops.at(-1).at);
+    return points;
+  };
+  $("accuracy").addEventListener("click", async () => {
+    const key = $("key").value.trim(), note = $("acc-note");
+    if (!key) { note.textContent = "Paste your bus key at the top first."; return; }
+    $("accuracy").disabled = true;
+    $("acc").hidden = true;
+    try {
+      if (!route) { await loadRoute(); drawRoute(); }
+      for (let i = 0; i < 20; i++) {
+        note.textContent = "Trip " + (i + 1) + " of 20…";
+        await api("rpc/test_trip", { p_key: key, p_route_id: route.id, p_points: testTrip(route.stops), p_first: i === 0 });
+      }
+      const [a] = await api("accuracy?select=*");
+      if (!a.checked) throw new Error("No predictions could be checked.");
+      const share = n => Math.round(n / a.checked * 100) + "%", good = a.within_2_min / a.checked >= 0.8, early = a.came_early / a.checked < 0.05;
+      $("acc-good").textContent = share(a.within_2_min);
+      $("acc-early").textContent = share(a.came_early);
+      $("acc-count").textContent = a.checked + " over " + a.trips + " trips";
+      $("acc").hidden = false;
+      note.textContent = good && early ? "Passed both goals." : good ? "Passed the 80% goal, but the bus came early too often." : "Didn’t reach the 80% goal.";
+    } catch (err) { note.textContent = explain(err); }
+    $("accuracy").disabled = false;
+  });
+
+  const isCancelled = async () => (await api("student_board?select=cancelled&stop_id=eq." + route.stops[0].id))[0].cancelled;
+  $("r-pick").addEventListener("change", openBus);
+
+  // ---------- Examples of each message ----------
+  const example = (seen, left, more) => {
+    const now = Date.now(), at = secs => new Date(now + secs * 1000).toISOString();
+    return answer({ scheduled_time: "07:42:00", starts_at: "07:24:00", started_at: at(-600), located_at: at(-seen), on_route: true, arrives_at: at(left), ...more }, now);
+  };
+  const samples = {
+    "Live": () => example(12, 7.5 * 60),
+    "Delayed data": () => example(125, 7.5 * 60),
+    "Unavailable": () => example(200, 0),
+    "Not running": () => example(0, 0, { cancelled: true })
+  };
+  for (const name in samples) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => {
+      for (const x of $("samples").children) x.setAttribute("aria-pressed", x === b);
+      showAnswer($("sample"), samples[name]());
+    });
+    $("samples").append(b);
+  }
+
+  // ---------- The staff page ----------
+  const staff = { data: null, drawn: {}, skew: 0, tab: "today", stopRows: [], editing: null };
+  const tabs = ["today", "people", "routes", "buses", "team"];
+  // h("p", { class: "x" }, "text", child): words are always added as text, never as HTML
+  const h = (tag, props, ...kids) => {
+    const e = document.createElement(tag);
+    for (const k in props) k.startsWith("on") ? e.addEventListener(k.slice(2), props[k]) : k in e && k !== "class" ? e[k] = props[k] : e.setAttribute(k, props[k]);
+    e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false));
+    return e;
+  };
+  const sayStaff = text => { $("staff-note").textContent = text; };
+  // Do something, then load the page again. Problems show at the top.
+  const act = async (button, path, body, done) => {
+    if (button) button.disabled = true;
+    try {
+      const result = await api("rpc/" + path, body);
+      sayStaff("");
+      done?.(result);
+      await loadStaff();
+    } catch (err) { sayStaff(explain(err)); $("staff-note").scrollIntoView({ block: "nearest" }); }
+    if (button) button.disabled = false;
+  };
+  const plain = (text, run) => h("button", { type: "button", class: "plain", onclick: e => run(e.currentTarget) }, text);
+  // For things that can't be undone: the first click asks, the second one does it
+  const careful = (text, sure, run) => {
+    let timer = 0;
+    const b = plain(text, () => {
+      if (timer) { clearTimeout(timer); timer = 0; run(b); }
+      else { timer = setTimeout(() => { timer = 0; b.textContent = text; b.classList.remove("sure"); }, 5000); b.textContent = sure; b.classList.add("sure"); }
+    });
+    return b;
+  };
+  const showSecret = what => code => {
+    $("secret-what").textContent = what + " Copy it now, because it can’t be shown again.";
+    $("secret-code").textContent = code;
+    $("secret-copy").textContent = "Copy";
+    $("secret").hidden = false;
+    $("secret").scrollIntoView({ block: "center" });
+  };
+  $("secret-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("secret-code").textContent); $("secret-copy").textContent = "Copied"; }
+    catch { getSelection().selectAllChildren($("secret-code")); $("secret-copy").textContent = "Selected, now copy it"; }
+  });
+  $("secret-done").addEventListener("click", () => { $("secret").hidden = true; $("secret-code").textContent = ""; });
+
+  // Is this route's bus sending its location?
+  const busState = r => {
+    if (r.cancelled) return ["quiet", "Cancelled today"];
+    if (!r.bus_today) return ["bad", "No bus assigned"];
+    if (!r.started_at) return ["quiet", "Not started today"];
+    if (r.ended_at) return ["quiet", "Finished at " + atTime(r.ended_at)];
+    const secs = (Date.now() + staff.skew - Date.parse(r.located_at ?? r.started_at)) / 1000;
+    if (secs > FRESH) return ["bad", "Stopped sending. " + (r.located_at ? "Last location " : "Started ") + ago(secs)];
+    return r.on_route || !r.located_at ? ["", r.located_at ? "Sending, " + ago(secs) : "Starting"] : ["bad", "Off its route"];
+  };
+  const busOptions = (now, usual) => staff.data.buses.map(b => new Option(b.name + (b.id === usual ? " (usual)" : ""), b.id, false, b.id === now));
+  const drawToday = () => $("tab-today").replaceChildren(...(staff.data.routes.length ? staff.data.routes.map(r => {
+    const [look, words] = busState(r);
+    return h("div", { class: "item" },
+      h("h3", {}, r.name),
+      h("span", { class: "badge " + look, "data-route": r.id }, words),
+      h("div", { class: "row" },
+        h("label", {}, "Bus today", h("select", { id: "swap-" + r.id, onchange: e => act(e.currentTarget, "staff_swap_bus", { p_route_id: r.id, p_bus_id: +e.currentTarget.value }) },
+          r.bus_today ? null : new Option("Choose a bus", "", true, true), busOptions(r.bus_today, r.bus_id))),
+        r.cancelled ? plain("Bring today’s bus back", b => act(b, "staff_set_cancelled", { p_route_id: r.id, p_cancelled: false }))
+          : careful("Cancel today’s bus", "Yes, cancel today’s bus", b => act(b, "staff_set_cancelled", { p_route_id: r.id, p_cancelled: true }))));
+  }) : [h("p", {}, "No routes yet. Add a bus, then a route.")]));
+  const day = t => new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
+  const passkeyRow = (p, who) => h("div", { class: "row" }, h("span", {}, who + " passkey not used yet. Expires " + day(p.expires_at) + "."), careful("Cancel passkey", "Yes, cancel it", b => act(b, "staff_cancel_passkey", { p_id: p.id })));
+  const stopOptions = now => staff.data.routes.map(r => {
+    const g = h("optgroup", { label: r.name });
+    g.append(...r.stops.map(s => new Option(s.name, s.id, false, s.id === now)));
+    return g;
+  });
+  const drawPeople = () => {
+    const keep = $("st-stop").value;
+    $("st-stop").replaceChildren(...stopOptions());
+    if (keep) $("st-stop").value = keep;
+    $("people").replaceChildren(...staff.data.students.map(st => h("div", { class: "item" },
+      h("h3", {}, st.name),
+      h("div", { class: "row" }, h("label", {}, "Stop", h("select", { id: "stop-" + st.id, onchange: e => act(e.currentTarget, "staff_save_student", { p_id: st.id, p_name: st.name, p_stop_id: +e.currentTarget.value }) }, stopOptions(st.stop_id)))),
+      st.accounts.map(a => h("div", { class: "row" }, h("span", {}, (a.role === "student" ? "Student: " : "Guardian: ") + a.email), careful("Remove access", "Yes, remove access", b => act(b, "staff_remove_access", { p_user_id: a.user_id, p_student_id: st.id })))),
+      st.passkeys.map(p => passkeyRow(p, p.role === "student" ? "Student" : "Guardian")),
+      h("div", { class: "row" },
+        plain("Make student passkey", b => act(b, "staff_make_passkey", { p_role: "student", p_student_id: st.id }, showSecret("Passkey for " + st.name + "."))),
+        plain("Make guardian passkey", b => act(b, "staff_make_passkey", { p_role: "guardian", p_student_id: st.id }, showSecret("Passkey for a guardian of " + st.name + "."))),
+        careful("Delete student", "Yes, delete " + st.name, b => act(b, "staff_delete_student", { p_id: st.id }))))));
+  };
+  const drawRoutes = () => $("routes").replaceChildren(...staff.data.routes.map(r => h("div", { class: "item" },
+    h("h3", {}, r.name),
+    h("p", {}, r.stops.length + " stops, " + (r.stops.length ? clock(r.stops[0].time) + " to " + clock(r.stops.at(-1).time) : "no times") + (r.is_sample ? ". Made-up route." : ".")),
+    h("div", { class: "row" }, plain("Edit", () => editRoute(r)), careful("Delete route", "Yes, delete " + r.name, b => act(b, "staff_delete_route", { p_id: r.id }))))));
+  const drawBuses = () => $("buses").replaceChildren(...staff.data.buses.map(b => h("div", { class: "item" },
+    h("h3", {}, b.name),
+    h("p", {}, b.has_key ? "Has a bus key." : "No bus key yet, so it can’t send its location."),
+    h("div", { class: "row" }, (b.has_key ? (run => careful("Make a new bus key", "Yes, the old key stops working", run)) : (run => plain("Make a bus key", run)))(
+      x => act(x, "staff_new_bus_key", { p_bus_id: b.id }, showSecret("Secret bus key for " + b.name + ".")))))));
+  const drawTeam = () => $("team").replaceChildren(
+    ...staff.data.staff.map(f => h("div", { class: "row" }, h("span", {}, f.email + (f.user_id === staff.data.me ? " (you)" : "")), f.user_id !== staff.data.me && careful("Remove access", "Yes, remove access", b => act(b, "staff_remove_staff", { p_user_id: f.user_id })))),
+    ...staff.data.staff_passkeys.map(p => passkeyRow(p, "Staff")));
+
+  // Redraw only what changed, and never a list someone is choosing from
+  const drawStaff = () => {
+    const d = staff.data, parts = {
+      "tab-today": [drawToday, [d.buses, d.routes.map(r => [r.id, r.name, r.bus_id, r.bus_today, r.cancelled])]],
+      people: [drawPeople, [d.students, d.routes.map(r => [r.name, r.stops])]],
+      routes: [drawRoutes, d.routes.map(r => [r.id, r.name, r.bus_id, r.time_zone, r.is_sample, r.stops])],
+      buses: [drawBuses, d.buses],
+      team: [drawTeam, [d.staff, d.staff_passkeys, d.me]]
+    };
+    for (const id in parts) {
+      const [draw, uses] = parts[id], now = JSON.stringify(uses);
+      if (staff.drawn[id] === now || ($(id).contains(document.activeElement) && document.activeElement.matches("select") && !document.activeElement.disabled)) continue;
+      staff.drawn[id] = now;
+      draw();
+    }
+    drawBadges();
+  };
+  const drawBadges = () => {
+    for (const r of staff.data?.routes ?? []) {
+      const e = $("tab-today").querySelector('[data-route="' + r.id + '"]'), [look, words] = busState(r);
+      if (e && e.textContent !== words) { e.textContent = words; e.className = "badge " + look; }
+    }
+  };
+  let staffTurn = 0;
+  const loadStaff = async () => {
+    const turn = ++staffTurn, data = await api("rpc/staff_overview", {});
+    if (turn !== staffTurn) return;
+    staff.data = data;
+    staff.skew = Date.parse(data.server_time) - Date.now();
+    drawStaff();
+  };
+  const openStaff = async () => {
+    try {
+      if (!session || !(await api("rpc/is_staff", {}))) {
+        staff.data = null;
+        staff.drawn = {};
+        $("staff-tools").hidden = $("secret").hidden = true;
+        return sayStaff("This page is for staff. Go to Home, then Find my stop, and sign in with a staff account.");
+      }
+      await loadStaff();
+      if ($("staff-tools").hidden) { $("staff-tools").hidden = false; sayStaff(""); }
+    } catch (err) { sayStaff(explain(err)); }
+  };
+  $("tabs").addEventListener("click", e => {
+    const to = e.target.dataset.tab;
+    if (!to) return;
+    for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.tab === to);
+    for (const t of tabs) $("tab-" + t).hidden = t !== to;
+    sayStaff("");
+  });
+  $("student-form").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!$("st-stop").value) return sayStaff("Add a route with stops first.");
+    act(e.submitter, "staff_save_student", { p_id: null, p_name: $("st-name").value, p_stop_id: +$("st-stop").value }, () => { $("st-name").value = ""; });
+  });
+  $("bus-form").addEventListener("submit", e => {
+    e.preventDefault();
+    act(e.submitter, "staff_save_bus", { p_id: null, p_name: $("bu-name").value }, () => { $("bu-name").value = ""; });
+  });
+  $("staff-key").addEventListener("click", e => act(e.currentTarget, "staff_make_passkey", { p_role: "staff", p_student_id: null }, showSecret("Passkey for a new staff member. It gives full access to this page.")));
+
+  // The route form
+  const zones = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu"];
+  const stopRow = (s = {}) => {
+    const field = (label, props) => h("label", {}, label, h("input", { autocomplete: "off", ...props }));
+    const row = h("div", { class: "stop-row" },
+      field("Stop name", { value: s.name ?? "", "data-f": "name" }),
+      field("Map position", { value: s.name ? s.lat + ", " + s.lng : "", placeholder: "40.0350, -83.0200", "data-f": "at" }),
+      field("Time", { type: "time", value: s.time ?? "", "data-f": "time" }),
+      h("div", {}, h("button", { type: "button", class: "plain", ariaLabel: "Move this stop up", onclick: () => row.previousElementSibling?.before(row) }, "Up"),
+        h("button", { type: "button", class: "plain", ariaLabel: "Remove this stop", onclick: () => row.remove() }, "Remove")));
+    row.stopId = s.id ?? null;
+    return row;
+  };
+  const editRoute = r => {
+    staff.editing = r?.id ?? null;
+    $("route-title").textContent = r ? "Edit " + r.name : "New route";
+    $("ro-name").value = r?.name ?? "";
+    $("ro-bus").replaceChildren(...staff.data.buses.map(b => new Option(b.name, b.id, false, b.id === r?.bus_id)));
+    const here = r?.time_zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+    $("ro-zone").replaceChildren(...[...new Set([here, ...zones])].map(z => new Option(z.replaceAll("_", " "), z, false, z === here)));
+    $("ro-sample").checked = r?.is_sample ?? true;
+    $("ro-stops").replaceChildren(...(r ? r.stops.map(stopRow) : [stopRow(), stopRow()]));
+    $("route-note").textContent = "";
+    $("route-form").hidden = false;
+    $("route-form").scrollIntoView({ block: "start" });
+  };
+  $("route-new").addEventListener("click", () => editRoute(null));
+  $("ro-close").addEventListener("click", () => { $("route-form").hidden = true; });
+  $("ro-add").addEventListener("click", () => { const row = stopRow(); $("ro-stops").append(row); row.querySelector("input").focus(); });
+  $("route-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const note = $("route-note"), stops = [];
+    for (const [i, row] of [...$("ro-stops").children].entries()) {
+      const get = f => row.querySelector('[data-f="' + f + '"]'), bad = (f, text) => { note.textContent = "Stop " + (i + 1) + ": " + text; get(f).focus(); };
+      if (!get("name").value.trim()) return bad("name", "enter a name.");
+      const at = get("at").value.match(/^\s*\(?\s*(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)\s*\)?\s*$/);
+      if (!at || Math.abs(at[1]) > 90 || Math.abs(at[2]) > 180) return bad("at", "enter the map position as two numbers, like 40.0350, -83.0200.");
+      if (!get("time").value) return bad("time", "enter a time.");
+      stops.push({ id: row.stopId, name: get("name").value, lat: +at[1], lng: +at[2], time: get("time").value });
+    }
+    if (!$("ro-bus").value) { note.textContent = "Add a bus first, on the Buses tab."; return; }
+    $("ro-save").disabled = true;
+    try {
+      await api("rpc/staff_save_route", { p_id: staff.editing, p_name: $("ro-name").value, p_bus_id: +$("ro-bus").value, p_time_zone: $("ro-zone").value, p_is_sample: $("ro-sample").checked, p_stops: stops });
+      $("route-form").hidden = true;
+      sayStaff("Route saved.");
+      await loadStaff();
+    } catch (err) { note.textContent = explain(err); }
+    $("ro-save").disabled = false;
+  });
+  const onStaffPage = () => location.hash === "#staff" && !document.hidden;
+  setInterval(() => { if (onStaffPage() && staff.data) drawBadges(); }, 1000);
+  setInterval(() => { if (onStaffPage() && staff.data) openStaff(); }, 10000);
+  document.addEventListener("visibilitychange", () => { if (onStaffPage()) openStaff(); });
+
+  // Show the page named at the end of the address
+  const pages = { "#stops": openStops, "#staff": openStaff, "#bus": openBus };
+  const view = () => {
+    const open = pages[location.hash];
+    document.documentElement.classList.toggle("lookup", !!open);
+    for (const id in pages) $(id.slice(1)).classList.toggle("open", id === location.hash);
+    $("nav").textContent = open ? "Home" : "Find my stop";
+    $("nav").hash = open ? "" : "stops";
+    open?.();
+  };
+  addEventListener("hashchange", () => { view(); scrollTo(0, 0); });
+  view();
+}
+</script>
+</body>
+</html>
