@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Stopside waitlist</title>
-<meta name="claude:search" content="A one-screen landing page for a school bus arrival app. Visitors read the pitch and enter an email to join the waitlist. The whole screen is drawn as the side of a yellow school bus, with students in the windows and a red stop sign showing arrival times. A second view asks for a passkey or sign-in, then shows when the bus will reach a student's stop. A staff view manages students, passkeys, routes and buses, and can drive a pretend bus along a made-up route.">
-<meta name="description" content="See when your school bus will reach your stop, and find out early if it's running late. Join the waitlist.">
+<title>Stopside: when’s my school bus?</title>
+<meta name="claude:search" content="A one-screen landing page for a school bus arrival app. Visitors read the pitch and click Get started to sign in. The whole screen is drawn as the side of a yellow school bus, with students in the windows and a red stop sign showing arrival times. A second view asks for a passkey or sign-in, then shows when the bus will reach a student's stop. A staff view manages students, passkeys, routes and buses, and can drive a pretend bus along a made-up route.">
+<meta name="description" content="See when your school bus will reach your stop, and find out early if it's running late.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffc20e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 1h12l9 9v12l-9 9H10l-9-9V10z' fill='%23c8102e'/%3E%3C/svg%3E">
@@ -32,6 +32,18 @@ header{display:flex;align-items:center;justify-content:space-between;padding:7px
 .name{font-weight:900;font-size:24px;line-height:1.2}
 .nav{display:flex;align-items:center;height:44px;padding:3px 18px 0;border-radius:8px;background:var(--ink);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
 .nav:hover{background:#3a3222}
+html:not(.lookup) .nav,.lookup .lights{display:none}
+/* Warning lights, like the ones on a school bus roof. They flash a few times, then stay on. */
+.lights{display:flex;align-items:center;gap:8px;height:44px}
+.lights b{font-weight:900;font-size:20px;line-height:1;padding:4px 6px 0;text-transform:uppercase;white-space:nowrap}
+.lights i{--lamp:#e0142f;flex:none;width:30px;height:30px;border-radius:50%;border:4px solid var(--ink);
+  background:radial-gradient(circle at 35% 30%,#fff9 0 12%,#0000 32%),var(--lamp);animation:flash 1.4s 6 both}
+.lights .amber{--lamp:#ff8a00}
+.lights b~i{animation-delay:.7s}
+@keyframes flash{0%,45%,100%{filter:none}55%,90%{filter:brightness(.4)}}
+.start{display:inline-flex;align-items:center;justify-content:center;height:60px;padding:4px 40px 0;border-radius:8px;
+  background:var(--ink);color:#fff;font-size:20px;font-weight:700;text-decoration:none}
+.start:hover{background:#3a3222}
 
 /* Windows */
 .windows{display:flex;justify-content:center;background:var(--ink);border-block:6px solid var(--ink);overflow:hidden}
@@ -51,8 +63,7 @@ button{background:var(--ink);color:#fff;font-weight:700;padding:3px 24px 0;curso
 button:hover{background:#3a3222}
 button:disabled{opacity:.7;cursor:wait}
 :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 8px var(--ink)}
-.note{font-size:15px;margin:10px 0 0;min-height:1.45em}
-.note.bad,.note.good{font-weight:700}
+.note{text-wrap:balance;font-size:15px;margin:10px 0 0;min-height:1.45em}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Stop arm */
@@ -85,7 +96,10 @@ button:disabled{opacity:.7;cursor:wait}
   form{flex-direction:column;gap:8px}
   input,button{flex:none;height:50px;width:100%}
   .w2{display:none}
+  .start{width:100%;height:56px}
+  .lights{gap:5px}.lights b{font-size:16px;padding-inline:3px}.lights i{width:24px;height:24px;border-width:3px}
 }
+@media(max-width:380px){.lights .amber{display:none}}
 @media(max-width:700px) and (max-height:620px){
   body{grid-template-rows:auto 13dvh minmax(0,1fr) 10dvh}
   .sign{top:62px;width:14dvh}
@@ -210,7 +224,8 @@ select{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink);ba
 
 <header>
   <div class="name">Stopside</div>
-  <a class="nav" id="nav" href="#stops">Find my stop</a>
+  <a class="nav" id="nav" href="#">Home</a>
+  <div class="lights" aria-hidden="true"><i></i><i class="amber"></i><b>School bus</b><i class="amber"></i><i></i></div>
 </header>
 
 <div class="windows" id="windows" aria-hidden="true"></div>
@@ -218,13 +233,9 @@ select{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink);ba
 <main>
   <div class="copy">
     <h1>Stop guessing when your bus will show up.</h1>
-    <p class="pitch">We’re building an app that shows when your school bus will reach your stop, and tells you early if it’s running late.</p>
-    <form id="waitlist" novalidate>
-      <label class="vh" for="email">Email address</label>
-      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email" aria-describedby="note" required>
-      <button id="join">Join the waitlist</button>
-    </form>
-    <p class="note" id="note" role="status">Under 13? Ask a parent to sign up for you.</p>
+    <p class="pitch">See when your school bus will reach your stop, and find out early if it’s running late.</p>
+    <a class="start" href="#stops">Get started</a>
+    <p class="note">You’ll need a passkey from your school or bus company. Under 13? Ask a parent to set it up.</p>
   </div>
   <div class="sign" id="sign" role="img" aria-label="Example alert on a stop sign: your bus is 2 minutes away">
     <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -396,7 +407,7 @@ select{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink);ba
 
 <script>
 {
-  // From your Supabase project's API settings. While empty, no email is saved.
+  // From your Supabase project's API settings. The site can’t sign anyone in without them.
   // Use the PUBLISHABLE key only. Never put a secret or service_role key here.
   const SUPABASE_URL = "https://ivpvvinwbzwdiumoybvl.supabase.co";  // like https://abcdefgh.supabase.co
   const SUPABASE_KEY = "sb_publishable_dIL1ToN3Xm8vPAP7YkNMyA_uzJ3--Q8";  // starts with sb_publishable_
@@ -436,35 +447,6 @@ select{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink);ba
       setTimeout(() => { show(a); $("sign").classList.remove("swap"); }, 220);
     }, 3200 * (i + 1)));
   }
-
-  const say = (text, kind = "") => { $("note").textContent = text; $("note").className = "note " + kind; };
-  $("email").addEventListener("input", () => $("email").removeAttribute("aria-invalid"));
-  $("waitlist").addEventListener("submit", async e => {
-    e.preventDefault();
-    const email = $("email"), join = $("join");
-    email.value = email.value.trim();
-    if (!email.value || !email.checkValidity()) {
-      email.setAttribute("aria-invalid", "true");
-      email.focus();
-      return say("Enter a full email address, like name@example.com.", "bad");
-    }
-    if (!SUPABASE_URL || !SUPABASE_KEY) return say("Sign-ups aren’t open yet, so your email wasn’t saved.", "bad");
-    join.disabled = true;
-    say("Adding you…");
-    try {
-      const res = await fetch(SUPABASE_URL + "/rest/v1/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Prefer: "return=minimal" },
-        body: JSON.stringify({ email: email.value.toLowerCase() })
-      });
-      // 409 means this email is already on the list
-      if (!res.ok && res.status !== 409) throw new Error(res.status);
-      e.target.reset();
-      say("You’re on the list. We’ll email you when it’s ready.", "good");
-    } catch {
-      say("That didn’t go through. Check your connection and try again.", "bad");
-    } finally { join.disabled = false; }
-  });
 
   // ---------- Signing in ----------
   const SAVED = "session";
@@ -774,7 +756,7 @@ select{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink);ba
   const openBus = async () => {
     const gate = text => { $("bus-gate").textContent = text; $("bus-gate").hidden = !text; $("bus-tools").hidden = !!text; };
     try {
-      if (!session || !(await api("rpc/is_staff", {}))) return gate("This page is for staff. Go to Home, then Find my stop, and sign in with a staff account.");
+      if (!session || !(await api("rpc/is_staff", {}))) return gate("This page is for staff. Go to Home, click Get started, and sign in with a staff account.");
     } catch (err) { return gate(explain(err)); }
     gate("");
     if (trip && !trip.done) return; // still driving
@@ -1119,7 +1101,7 @@ select{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink);ba
         staff.data = null;
         staff.drawn = {};
         $("staff-tools").hidden = $("secret").hidden = true;
-        return sayStaff("This page is for staff. Go to Home, then Find my stop, and sign in with a staff account.");
+        return sayStaff("This page is for staff. Go to Home, click Get started, and sign in with a staff account.");
       }
       await loadStaff();
       if ($("staff-tools").hidden) { $("staff-tools").hidden = false; sayStaff(""); }
@@ -1204,8 +1186,6 @@ select{font:inherit;height:54px;border-radius:8px;border:3px solid var(--ink);ba
     const open = pages[location.hash];
     document.documentElement.classList.toggle("lookup", !!open);
     for (const id in pages) $(id.slice(1)).classList.toggle("open", id === location.hash);
-    $("nav").textContent = open ? "Home" : "Find my stop";
-    $("nav").hash = open ? "" : "stops";
     open?.();
   };
   addEventListener("hashchange", () => { view(); scrollTo(0, 0); });
